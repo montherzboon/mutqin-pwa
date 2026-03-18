@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2c5f2d">
+    <meta name="description" content="تطبيق حفظ ومراجعة القرآن الكريم">
+    <title>مُتقِن - حفظ القرآن</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>📖 مُتقِن</h1>
+            <p class="subtitle">حفظ ومراجعة القرآن الكريم</p>
+        </header>
+
+        <main id="app">
+            <!-- التبويبات -->
+            <div class="tabs">
+                <button class="tab active" data-tab="memorize">الحفظ</button>
+                <button class="tab" data-tab="review">المراجعة</button>
+                <button class="tab" data-tab="stats">الإحصائيات</button>
+            </div>
+
+            <!-- محتوى تبويب الحفظ -->
+            <div id="memorize-tab" class="tab-content active">
+                <div class="card">
+                    <h2>📝 اختر السورة للحفظ</h2>
+                    <div id="surah-list"></div>
+                </div>
+            </div>
+
+            <!-- محتوى تبويب المراجعة -->
+            <div id="review-tab" class="tab-content">
+                <div class="card">
+                    <h2>🔄 المراجعة اليومية</h2>
+                    <div id="review-list">
+                        <p class="empty-state">لا توجد آيات للمراجعة اليوم 🎉</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- محتوى تبويب الإحصائيات -->
+            <div id="stats-tab" class="tab-content">
+                <div class="card">
+                    <h2>📊 إحصائياتك</h2>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="total-memorized">0</div>
+                            <div class="stat-label">آية محفوظة</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="streak-days">0</div>
+                            <div class="stat-label">يوم متتالي</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="total-reviews">0</div>
+                            <div class="stat-label">مراجعة</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <button id="install-btn" class="install-button" style="display: none;">
+                📲 تثبيت التطبيق
+            </button>
+            <p class="status" id="online-status">🟢 متصل</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // تسجيل Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('Service Worker مسجل:', reg))
+                .catch(err => console.error('خطأ في تسجيل Service Worker:', err));
+        }
+
+        // زر التثبيت
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('install-btn').style.display = 'block';
+        });
+
+        document.getElementById('install-btn').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log('نتيجة التثبيت:', outcome);
+                deferredPrompt = null;
+                document.getElementById('install-btn').style.display = 'none';
+            }
+        });
+
+        // حالة الاتصال
+        function updateOnlineStatus() {
+            const status = document.getElementById('online-status');
+            if (navigator.onLine) {
+                status.textContent = '🟢 متصل';
+            } else {
+                status.textContent = '🔴 غير متصل';
+            }
+        }
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+    </script>
+</body>
+</html>
